@@ -6,6 +6,7 @@
 <title>Nonstop Advokát — v1.0 Beta</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.16.105/pdf.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Source+Serif+4:opsz,wght@8..60,400;8..60,500;8..60,600;8..60,700&display=swap" rel="stylesheet">
 <style>
@@ -247,6 +248,44 @@ body[data-bg="plum"]{--bg:#0d0816;--bg2:#130c20;--surface:#1c1030;--surface2:#24
 .dock .di svg{width:19px;height:19px;stroke:currentColor;fill:none;stroke-width:1.8}
 .dock .di:hover{color:var(--text);transform:translateY(-3px)}
 .dock .di.on{color:var(--am);background:var(--am-soft);box-shadow:inset 0 0 0 1px rgba(245,158,11,.2)}
+
+/* ============ MOBILNÍ DOLADĚNÍ ============ */
+@media(max-width:760px){
+  .top{gap:8px;padding-top:10px;padding-bottom:10px}
+  .logo{font-size:.9rem}
+  /* nav vodorovně scrollovatelný — nic se neztratí */
+  .nav{margin-left:6px;overflow-x:auto;flex-wrap:nowrap;scrollbar-width:none;-webkit-overflow-scrolling:touch;-webkit-mask-image:linear-gradient(90deg,#000 88%,transparent)}
+  .nav::-webkit-scrollbar{display:none}
+  .nav a{padding:7px 10px;font-size:.8rem;white-space:nowrap}
+  /* search → ikonové tlačítko s lupou */
+  .search{min-width:0;flex:0 0 auto;width:40px;height:38px;padding:0;justify-content:center;font-size:0;position:relative}
+  .search::before{content:'⌕';font-size:1.15rem;color:var(--muted)}
+  .search kbd{display:none}
+  .wrap{padding:0 14px 130px}
+  .greet{margin-bottom:18px}
+  .greet h1{font-size:1.65rem}
+  .greet .sub{font-size:.8rem}
+  .tile{padding:18px 18px}
+  .tile.hero{padding:18px 18px}
+  .stat{padding:16px 18px}
+  .bignum .n{font-size:4.2rem}
+  /* dock se roztáhne na celou šířku, položky se zmenší */
+  .dock{left:12px;right:12px;transform:none;gap:2px;padding:6px;border-radius:16px;justify-content:space-between}
+  .dock .di{flex:1;padding:8px 4px;font-size:.54rem;letter-spacing:.05em;gap:4px}
+  .dock .di svg{width:18px;height:18px}
+  /* detail záložky scrollovatelné */
+  .dtabs{overflow-x:auto;scrollbar-width:none}
+  .dtab{font-size:.8rem;padding:9px 13px;white-space:nowrap}
+  /* tlačítka v hlavičkách stránek nezalomit ošklivě */
+  .greet .sub{margin-top:3px}
+}
+@media(max-width:420px){
+  .nav a{padding:6px 8px;font-size:.76rem}
+  .greet h1{font-size:1.45rem}
+  .tile{padding:15px 15px}
+  .dock .di{font-size:0;padding:9px 4px}
+  .dock .di svg{width:21px;height:21px}
+}
 /* ===== login preview ===== */
 .loginwrap{max-width:430px;margin:30px auto 110px}
 .lcard{background:linear-gradient(180deg,var(--surface) 0%,var(--bg2) 130%);border:1px solid var(--line2);
@@ -348,9 +387,18 @@ body.light .ai .quote{color:var(--text)}
 .warnbox b{color:var(--red)}
 .keybox{display:flex;flex-direction:column;gap:10px;margin-bottom:16px}
 .keyrow{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-.keyrow input{flex:1;min-width:200px;background:var(--surface2);border:1px solid var(--line2);border-radius:9px;padding:9px 12px;color:var(--text);font-family:var(--mono);font-size:.78rem}
+.keyinput-wrap{flex:1;min-width:200px;position:relative;display:flex;align-items:center}
+.keyrow input{flex:1;min-width:0;background:var(--surface2);border:1px solid var(--line2);border-radius:9px;padding:9px 38px 9px 12px;color:var(--text);font-family:var(--mono);font-size:.78rem;width:100%}
 .keyrow input:focus{outline:none;border-color:var(--am);box-shadow:0 0 0 3px var(--am-soft)}
+.key-eye{position:absolute;right:6px;width:28px;height:28px;border:none;background:transparent;color:var(--dim);cursor:pointer;display:flex;align-items:center;justify-content:center;border-radius:7px;transition:all .15s}
+.key-eye:hover{color:var(--am);background:var(--am-weak)}
 .keystat{font-size:.76rem;color:var(--muted);min-height:1.1em}
+.key-pill{font-size:.64rem;font-weight:800;text-transform:uppercase;letter-spacing:.06em;padding:3px 10px;border-radius:20px;background:var(--surface3);color:var(--dim);border:1px solid var(--line2)}
+.key-pill.set{background:var(--green-soft);color:var(--green);border-color:rgba(61,220,151,.3)}
+.keyhelp{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center}
+.keylink{display:inline-flex;align-items:center;gap:6px;font-size:.76rem;color:var(--am);text-decoration:none;font-weight:600;transition:opacity .15s}
+.keylink:hover{opacity:.75;text-decoration:underline}
+.keylock{display:inline-flex;align-items:center;gap:6px;font-size:.72rem;color:var(--dim)}
 .btn.sm{padding:8px 13px;font-size:.76rem}
 .btn.ghost{background:var(--surface2)}
 .drop{border:2px dashed var(--line2);border-radius:14px;padding:34px 20px;text-align:center;cursor:pointer;transition:all .2s var(--ease);background:var(--surface)}
@@ -445,6 +493,16 @@ body.light .ai .quote{color:var(--text)}
 .law-tag{font-family:var(--mono);font-size:.62rem;font-weight:700;border-radius:6px;padding:2px 6px;margin-right:8px;vertical-align:1px}
 .law-tag-tz{background:var(--am-soft);color:var(--am)}
 .law-tag-tr{background:rgba(94,160,240,.14);color:var(--blue)}
+.law-empty{display:flex;flex-direction:column;align-items:center;text-align:center;padding:34px 20px 24px}
+.law-empty .es-ic{width:54px;height:54px;border-radius:15px;display:flex;align-items:center;justify-content:center;background:var(--am-weak);border:1px solid var(--am-glow);margin-bottom:13px}
+.law-empty .es-ic svg{width:26px;height:26px}
+.law-empty .es-t{font-size:1rem;font-weight:800;letter-spacing:-.01em;margin-bottom:6px}
+.law-empty .es-s{font-size:.83rem;color:var(--muted);max-width:420px;line-height:1.6}
+.law-quick-lbl{font-size:.62rem;text-transform:uppercase;letter-spacing:.16em;color:var(--dim);font-weight:800;margin:24px 0 12px}
+.law-quick{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;max-width:620px}
+.law-chip{background:var(--surface2);border:1px solid var(--line2);border-radius:20px;padding:7px 14px;font-size:.78rem;color:var(--muted);cursor:pointer;transition:all .15s var(--ease);font-family:inherit}
+.law-chip b{color:var(--am);font-family:var(--mono);font-weight:700;margin-right:3px}
+.law-chip:hover{border-color:rgba(212,175,55,.4);background:var(--am-weak);color:var(--text);transform:translateY(-1px)}
 .hr-card{background:var(--surface2);border:1px solid var(--line);border-radius:11px;padding:12px 13px;margin-bottom:10px}
 .hr-top{display:flex;gap:8px;align-items:center;margin-bottom:8px;flex-wrap:wrap}
 .hr-card input,.hr-card textarea{background:var(--surface);border:1px solid var(--line2);border-radius:8px;padding:8px 10px;color:var(--text);font-size:.84rem;font-family:inherit}
@@ -796,10 +854,17 @@ body.light[data-glass="vivid"] .tile::after,body.light[data-glass="vivid"] .hero
 .tile.hero{padding:24px 26px}
 
 /* Prémiovější prázdné stavy */
-.empty-state{display:flex;flex-direction:column;align-items:center;gap:12px;padding:56px 20px;text-align:center}
+.empty-state{display:flex;flex-direction:column;align-items:center;gap:11px;padding:48px 20px;text-align:center}
+.empty-state.es-sm{padding:30px 18px;gap:9px}
 .empty-state .es-icon{font-size:2.6rem;opacity:.45}
+.empty-state .es-ic{width:52px;height:52px;border-radius:15px;display:flex;align-items:center;justify-content:center;background:var(--am-weak);border:1px solid var(--am-glow);margin-bottom:2px}
+.empty-state.es-sm .es-ic{width:44px;height:44px;border-radius:13px}
+.empty-state .es-ic svg{width:24px;height:24px;stroke:var(--am);fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;opacity:.9}
 .empty-state .es-t{font-size:.95rem;font-weight:800;color:var(--text);letter-spacing:-.01em}
-.empty-state .es-s{font-size:.82rem;color:var(--muted);max-width:320px;line-height:1.65}
+.empty-state.es-sm .es-t{font-size:.86rem}
+.empty-state .es-s{font-size:.82rem;color:var(--muted);max-width:340px;line-height:1.6}
+.empty-state.es-sm .es-s{font-size:.78rem;max-width:300px}
+.empty-state .es-cta{margin-top:6px}
 
 /* Stats tiles — větší čísla, lepší proporce */
 .stat{padding:20px 22px}
@@ -950,7 +1015,8 @@ tbody tr:hover td{background:rgba(245,158,11,.05)}
     </div>
   </div>
 
-  <!-- OSTATNÍ STRÁNKY (placeholdery — napojíme funkce v dalším kroku) -->
+  <!-- OSTATNÍ STRÁNKY -->
+
   <div id="page-cases" style="display:none"><div class="greet rev"><div><h1>Případy</h1><div class="sub">Správa trestních případů</div></div><div style="display:flex;gap:8px;align-items:center"><span class="btn ghost" onclick="openTrash()">Koš</span><span class="btn gold" onclick="openNewCase()">+ Nový případ</span></div></div><div class="tile" id="casesFull"></div></div>
   <div id="page-clients" style="display:none"><div class="greet rev"><div><h1>Klienti</h1><div class="sub">Přehled klientů</div></div><div style="display:flex;gap:8px;align-items:center"><span class="btn gold" onclick="openNewClient()">+ Nový klient</span></div></div><div id="clientsFull"></div></div>
   <div id="page-clientdetail" style="display:none"></div>
@@ -962,16 +1028,26 @@ tbody tr:hover td{background:rgba(245,158,11,.05)}
 
     <!-- Gemini klíč -->
     <div class="tile rev" style="margin-bottom:16px">
-      <div class="tl">Gemini API klíč</div>
+      <div class="tl" style="display:flex;align-items:center;justify-content:space-between;gap:10px">
+        <span>Gemini API klíč</span>
+        <span class="key-pill" id="keyPill">není nastaven</span>
+      </div>
       <div class="keybox">
         <div class="warnbox">
           <span class="ic">⚠️</span>
           <span><b>Free tier posílá data Googlu na trénink modelu.</b> Do reálných spisů klientů ho proto <b>nepoužívej</b> — porušil bys advokátní mlčenlivost (§ 21 z. o advokacii) a GDPR. Free klíč jen na testovací/anonymizované dokumenty. Pro ostrý provoz <b>placený klíč</b> (Google AI Studio → billing), kde se data na trénink neposílají.</span>
         </div>
         <div class="keyrow">
-          <input id="geminiKeyInput" type="password" placeholder="Vlož API klíč (uloží se jen v tomto prohlížeči)" autocomplete="off">
+          <div class="keyinput-wrap">
+            <input id="geminiKeyInput" type="password" placeholder="Vlož API klíč…" autocomplete="off">
+            <button class="key-eye" type="button" onclick="toggleKeyVisibility()" title="Zobrazit / skrýt" aria-label="Zobrazit klíč"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg></button>
+          </div>
           <button class="btn gold sm" onclick="saveGeminiKey()">Uložit</button>
           <button class="btn ghost sm" onclick="testGeminiKey()">Otestovat</button>
+        </div>
+        <div class="keyhelp">
+          <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener" class="keylink"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1"/><path d="M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/></svg>Kde vzít klíč? Google AI Studio → „Create API key"</a>
+          <span class="keylock"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>Klíč zůstává jen v tomto prohlížeči — nikam se neodesílá.</span>
         </div>
         <div class="keystat" id="geminiKeyStat"></div>
       </div>
@@ -1218,6 +1294,7 @@ function idb(){
 async function idbPut(rec){ const db=await idb(); return new Promise((res,rej)=>{ const tx=db.transaction(IDB_STORE,'readwrite'); tx.objectStore(IDB_STORE).put(rec); tx.oncomplete=()=>res(rec.id); tx.onerror=()=>rej(tx.error); }); }
 async function idbGet(id){ const db=await idb(); return new Promise((res,rej)=>{ const tx=db.transaction(IDB_STORE,'readonly'); const r=tx.objectStore(IDB_STORE).get(id); r.onsuccess=()=>res(r.result||null); r.onerror=()=>rej(r.error); }); }
 async function idbDelete(id){ const db=await idb(); return new Promise((res,rej)=>{ const tx=db.transaction(IDB_STORE,'readwrite'); tx.objectStore(IDB_STORE).delete(id); tx.oncomplete=()=>res(); tx.onerror=()=>rej(tx.error); }); }
+async function idbGetAll(){ const db=await idb(); return new Promise((res,rej)=>{ const tx=db.transaction(IDB_STORE,'readonly'); const r=tx.objectStore(IDB_STORE).getAll(); r.onsuccess=()=>res(r.result||[]); r.onerror=()=>rej(r.error); }); }
 async function idbUsage(){ // přibližný součet velikostí (z metadat v localStorage)
   let total=0; liveCases().forEach(c=>(c.documents||[]).forEach(d=>{ if(d.fileSize) total+=d.fileSize; })); return total; }
 // Smaže originál souboru z IndexedDB (text v případu zůstane)
@@ -1393,8 +1470,8 @@ function renderAll(){
   document.getElementById('statBackup').textContent = backupDays !== null ? backupDays : '—';
   document.getElementById('statBackupD').innerHTML = backupDays !== null
     ? (backupDays===0?'<span style="color:var(--green)">zálohováno dnes</span>'
-      : backupDays<=7?'<span style="color:var(--am)">'+backupDays+' dní zpět</span>'
-      : '<span style="color:var(--red)">'+backupDays+' dní zpět — zálohuj</span>')
+      : backupDays<=7?'<span style="color:var(--am)">před '+backupDays+' '+dayWord(backupDays)+'</span>'
+      : '<span style="color:var(--red)">před '+backupDays+' '+dayWord(backupDays)+' — zálohuj</span>')
     : '<span style="color:var(--dim)">zatím bez zálohy</span>';
   renderHero(all);
   renderMeter(all);
@@ -1402,6 +1479,30 @@ function renderAll(){
 }
 
 function dayWord(n){ const a=Math.abs(n); if(a===1)return'den'; if(a>=2&&a<=4)return'dny'; return'dní'; }
+
+// Prázdné stavy — ikona + nadpis + výzva (volitelně tlačítko). small=kompaktní pro panely.
+const ES_ICONS={
+  doc:'<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/>',
+  clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+  timeline:'<circle cx="6" cy="7" r="2"/><circle cx="6" cy="17" r="2"/><path d="M6 9v6M10 7h9M10 17h6"/>',
+  users:'<circle cx="9" cy="8" r="3"/><path d="M3 20a6 6 0 0 1 12 0M16 6a3 3 0 0 1 0 6M21 20a5 5 0 0 0-4-5"/>',
+  gavel:'<path d="M14 3l7 7M11 6l7 7M5 21l7-7M3 19l4-4M9 11l4 4"/>',
+  money:'<rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/>',
+  note:'<path d="M5 3h14v18l-7-4-7 4z"/>',
+  chat:'<path d="M21 12a8 8 0 0 1-11.5 7.2L4 20l1-5A8 8 0 1 1 21 12z"/>',
+  box:'<path d="M3 7l9-4 9 4-9 4-9-4zM3 7v10l9 4 9-4V7"/>',
+  search:'<circle cx="11" cy="11" r="7"/><path d="M21 21l-4-4"/>',
+  folder:'<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>'
+};
+function emptyState(icon,title,sub,opts){
+  opts=opts||{};
+  return '<div class="empty-state'+(opts.small?' es-sm':'')+'">'+
+    '<div class="es-ic"><svg viewBox="0 0 24 24">'+(ES_ICONS[icon]||ES_ICONS.doc)+'</svg></div>'+
+    '<div class="es-t">'+esc(title)+'</div>'+
+    (sub?'<div class="es-s">'+sub+'</div>':'')+
+    (opts.cta?'<div class="es-cta"><button class="btn gold sm" onclick="'+opts.cta.fn+'">'+esc(opts.cta.label)+'</button></div>':'')+
+    '</div>';
+}
 
 function renderHero(all){
   const t=document.getElementById('heroTile');
@@ -1824,33 +1925,80 @@ function buildSalutation(){
   return (isFemaleUser()?'doktorko ':'doktore ')+userLastName();
 }
 function greetNow(){ const h=new Date().getHours(); return h<10?'Dobré ráno':(h<18?'Dobrý den':'Dobrý večer'); }
-function exportBackup(){
-  appData.lastBackup = Date.now();
-  saveData(); renderAll(); renderSettings();
-  const blob = new Blob([JSON.stringify(appData, null, 2)], {type:'application/json'});
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  const d = new Date();
-  a.href = url;
-  a.download = 'nonstop-advokat-zaloha-'+d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')+'.json';
-  a.click();
-  URL.revokeObjectURL(url);
-  toast('Záloha exportována');
+// Export ZIP: data.json (text/metadata) + files/<id> (naskenované PDF z IndexedDB).
+async function exportBackup(){
+  const btn=document.getElementById('backupExportBtn');
+  if(typeof JSZip==='undefined'){ toast('Chyba: knihovna ZIP se nenačetla (zkontroluj připojení).'); return; }
+  try{
+    if(btn){ btn.classList.add('dis'); btn.dataset.lbl=btn.textContent; btn.textContent='Balím zálohu…'; }
+    appData.lastBackup = Date.now();
+    saveData();
+    const zip=new JSZip();
+    zip.file('data.json', JSON.stringify(appData, null, 2));
+    zip.file('zaloha.txt', 'Nonstop Advokát — záloha dat\nVytvořeno: '+new Date().toLocaleString('cs-CZ')+'\nObsahuje data případů (data.json) i naskenované spisy (složka files/).\nObnovení: v aplikaci Nastavení → Importovat zálohu.');
+    // přibal originály z IndexedDB
+    const files=await idbGetAll();
+    let nFiles=0;
+    if(files.length){
+      const folder=zip.folder('files');
+      const manifest={};
+      files.forEach(rec=>{ if(rec&&rec.blob){ folder.file(rec.id, rec.blob); manifest[rec.id]={name:rec.name||'',caseId:rec.caseId||'',when:rec.when||0}; nFiles++; } });
+      zip.file('files-manifest.json', JSON.stringify(manifest));
+    }
+    const blob=await zip.generateAsync({type:'blob', compression:'DEFLATE', compressionOptions:{level:6}});
+    const d=new Date();
+    const name='nonstop-advokat-zaloha-'+d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')+'.zip';
+    const url=URL.createObjectURL(blob);
+    const a=document.createElement('a'); a.href=url; a.download=name; a.click();
+    setTimeout(()=>URL.revokeObjectURL(url), 4000);
+    renderAll(); renderSettings();
+    toast('Záloha hotová — '+appData.cases.length+' případů, '+nFiles+' spisů ('+fmtBytes(blob.size)+')');
+  }catch(err){ toast('Chyba zálohy: '+err.message); }
+  finally{ if(btn){ btn.classList.remove('dis'); if(btn.dataset.lbl) btn.textContent=btn.dataset.lbl; } }
 }
-function importBackup(input){
-  const file = input.files[0]; if(!file) return;
-  const reader = new FileReader();
-  reader.onload = function(e){
-    try{
-      const d = JSON.parse(e.target.result);
+function fmtBytes(b){ return b>1048576?(b/1048576).toFixed(1)+' MB':Math.round(b/1024)+' kB'; }
+
+// Import: .zip (data + PDF) i starší .json (jen text) — zpětně kompatibilní.
+async function importBackup(input){
+  const file=input.files[0]; if(!file){ return; }
+  const isZip = /\.zip$/i.test(file.name) || file.type==='application/zip' || file.type==='application/x-zip-compressed';
+  try{
+    if(isZip){
+      if(typeof JSZip==='undefined'){ toast('Chyba: knihovna ZIP se nenačetla.'); input.value=''; return; }
+      const zip=await JSZip.loadAsync(file);
+      const dataFile=zip.file('data.json');
+      if(!dataFile) throw new Error('ZIP neobsahuje data.json — není to záloha aplikace.');
+      const d=JSON.parse(await dataFile.async('string'));
+      if(!d.cases || !d.clients) throw new Error('Neplatná data zálohy.');
+      Object.assign(appData, d);
+      saveData();
+      // obnov soubory do IndexedDB
+      const folder=zip.folder('files');
+      let manifest={};
+      const mf=zip.file('files-manifest.json'); if(mf){ try{ manifest=JSON.parse(await mf.async('string')); }catch(e){} }
+      let nFiles=0;
+      const entries=[];
+      zip.forEach((path,entry)=>{ if(path.indexOf('files/')===0 && !entry.dir) entries.push(entry); });
+      for(const entry of entries){
+        const id=entry.name.replace(/^files\//,'');
+        const blob=await entry.async('blob');
+        const meta=manifest[id]||{};
+        await idbPut({id, caseId:meta.caseId||'', name:meta.name||'', blob, when:meta.when||Date.now()});
+        nFiles++;
+      }
+      renderAll(); renderSettings();
+      toast('Záloha obnovena — '+d.cases.length+' případů, '+nFiles+' spisů');
+    } else {
+      // legacy JSON (jen text)
+      const text=await file.text();
+      const d=JSON.parse(text);
       if(!d.cases || !d.clients) throw new Error('Neplatný soubor zálohy.');
       Object.assign(appData, d);
       saveData(); renderAll(); renderSettings();
-      toast('Záloha importována — '+d.cases.length+' případů');
-    }catch(err){ toast('Chyba: '+err.message); }
-    input.value='';
-  };
-  reader.readAsText(file);
+      toast('Záloha importována — '+d.cases.length+' případů (jen text, bez PDF)');
+    }
+  }catch(err){ toast('Chyba: '+err.message); }
+  finally{ input.value=''; }
 }
 function setSalutation(val){ appData.settings.salutation=val; saveData(); renderAll(); renderSettings(); }
 function setSalutationCustom(val){ appData.settings.salutationCustom=val; saveData(); renderAll(); const p=document.getElementById('setPreview'); if(p) p.textContent='Náhled: „'+greetNow()+', '+buildSalutation()+'"'; }
@@ -1870,10 +2018,11 @@ function renderSettings(){
     '<div class="set-preview" id="setPreview">Náhled: „'+gw+', '+esc(buildSalutation())+'"</div>'+
     '</div>'+
     '<div class="tile rev"><div class="tl">Záloha dat</div>'+
-    '<p style="color:var(--muted);font-size:.84rem;margin-bottom:16px;line-height:1.6">Data jsou uložena v prohlížeči. Pravidelně exportuj zálohu jako JSON soubor — ochrana před výmazem prohlížeče nebo přechodem na jiné zařízení.</p>'+
+    '<p style="color:var(--muted);font-size:.84rem;margin-bottom:14px;line-height:1.6">Data jsou jen v tomto prohlížeči. Pravidelně exportuj zálohu jako <b>ZIP</b> — obsahuje případy, klienty <b>i naskenované spisy (PDF)</b>. Ochrana před výmazem prohlížeče nebo přechodem na jiné zařízení.</p>'+
+    '<div class="keylock" style="margin-bottom:16px"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>Záloha zůstává u tebe — ukládá se do tvého počítače, nikam se neodesílá.</div>'+
     '<div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">'+
-    '<button class="btn gold" onclick="exportBackup()">↓ Exportovat zálohu</button>'+
-    '<label class="btn" style="cursor:pointer">↑ Importovat zálohu<input type="file" accept="application/json" style="display:none" onchange="importBackup(this)"></label>'+
+    '<button class="btn gold" id="backupExportBtn" onclick="exportBackup()">↓ Exportovat zálohu (ZIP)</button>'+
+    '<label class="btn" style="cursor:pointer">↑ Importovat zálohu<input type="file" accept=".zip,application/zip,application/json" style="display:none" onchange="importBackup(this)"></label>'+
     '</div>'+
     '<div id="backupStat" style="margin-top:12px;font-size:.78rem;color:var(--muted)">'+
     (appData.lastBackup ? '✓ Poslední záloha: '+new Date(appData.lastBackup).toLocaleDateString("cs-CZ") : 'Záloha ještě nebyla provedena.')+'</div>'+
@@ -1901,7 +2050,22 @@ function lawSearch(){
   const pool=[]; zlist.forEach(z=>(all[z]||[]).forEach(p=>pool.push(Object.assign({_z:z},p))));
   const res=document.getElementById('lawResults'); if(!res) return;
   const q=((document.getElementById('lawQ')||{}).value||'').trim();
-  if(!q){ res.innerHTML='<p style="color:var(--muted);padding:8px 2px">Napiš číslo paragrafu (např. <b>209</b>) nebo slovo (<b>podvod</b>, <b>vazba</b>, <b>lhůta</b>). Hledá v obou předpisech.</p>'; return; }
+  if(!q){
+    const quick=[
+      ['209','Podvod'],['205','Krádež'],['206','Zpronevěra'],['173','Loupež'],
+      ['175','Vydírání'],['145','Těžké ublížení'],['274','Řízení pod vlivem'],['283','Drogy'],
+      ['337','Maření výkonu úř. rozhodnutí'],['67','Důvody vazby (TŘ)']
+    ];
+    res.innerHTML=
+      '<div class="law-empty">'+
+        '<div class="es-ic"><svg viewBox="0 0 24 24" fill="none" stroke="var(--am)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5a2 2 0 0 1 2-2h9l5 5v11a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/><path d="M9 8h5M9 12h7M9 16h7"/></svg></div>'+
+        '<div class="es-t">Vyhledávání v zákonech</div>'+
+        '<div class="es-s">Napiš číslo paragrafu (např. <b>209</b>) nebo slovo (<b>podvod</b>, <b>vazba</b>). Hledá v trestním zákoníku i řádu.</div>'+
+        '<div class="law-quick-lbl">Časté paragrafy</div>'+
+        '<div class="law-quick">'+quick.map(p=>'<button class="law-chip" onclick="lawQuick(\''+p[0]+'\')"><b>§ '+p[0]+'</b> '+p[1]+'</button>').join('')+'</div>'+
+      '</div>';
+    return;
+  }
   let hits=[];
   const numM=q.match(/^\s*§?\s*(\d+[a-z]?)\s*$/i);
   if(numM){
@@ -1916,6 +2080,7 @@ function lawSearch(){
   if(!hits.length){ res.innerHTML='<p style="color:var(--muted);padding:8px 2px">Nic nenalezeno. Zkus jiné slovo nebo číslo §.</p>'; return; }
   res.innerHTML='<div class="law-count">'+hits.length+' '+(hits.length===1?'výsledek':(hits.length<=4?'výsledky':'výsledků'))+'</div>'+hits.map(lawCardHtml).join('');
 }
+function lawQuick(num){ const i=document.getElementById('lawQ'); if(i){ i.value=num; lawSearch(); i.focus(); } }
 function renderZakony(){
   loadLaws();
   document.getElementById('zakonyFull').innerHTML=
@@ -1943,7 +2108,7 @@ function renderSubPage(id){
       all.map(d=>{
         const col=d.daysLeft<0?'var(--red)':(d.daysLeft<=3?'var(--red)':(d.daysLeft<=14?'var(--am)':'var(--green)'));
         const note=(d.shifted?'<div style="font-size:.7rem;color:var(--am2)">posunuto z '+d.raw.toLocaleDateString('cs-CZ',{day:'numeric',month:'numeric'})+'</div>':'')+(d.fromVyhlaseni?'<div style="font-size:.7rem;color:var(--red)">od vyhlášení — doplň doručení</div>':'');
-        return '<tr><td class="cl"><b>'+esc(d.caseName)+'</b></td><td>'+esc(d.short)+'</td><td class="par">'+d.deadline.toLocaleDateString('cs-CZ')+note+'</td><td class="par" style="color:'+col+'">'+(d.daysLeft<0?'propadlo':(d.daysLeft===0?'dnes':d.daysLeft+' dní'))+'</td></tr>';
+        return '<tr><td class="cl"><b>'+esc(d.caseName)+'</b></td><td>'+esc(d.short)+'</td><td class="par">'+d.deadline.toLocaleDateString('cs-CZ')+note+'</td><td class="par" style="color:'+col+'">'+(d.daysLeft<0?'propadlo':(d.daysLeft===0?'dnes':d.daysLeft+' '+dayWord(d.daysLeft)))+'</td></tr>';
       }).join('')+
       '</tbody></table>' : '<p style="color:var(--muted);padding:10px">Žádné lhůty. Doplň datum doručení rozsudku/příkazu/usnesení nebo přidej vlastní lhůtu.</p>');
   } else if(id==='cases'){
@@ -1971,6 +2136,7 @@ function renderSubPage(id){
       '<p style="color:var(--muted);padding:10px">Zatím žádní klienti. Klikni na „+ Nový klient".</p>';
   } else if(id==='documents'){
     // stav klíče (klíč samotný neukazujeme)
+    updateKeyPill();
     const st=document.getElementById('geminiKeyStat');
     if(st && getGeminiKey()){ st.textContent='✓ Klíč je uložen v tomto prohlížeči.'; st.style.color='var(--green)'; }
     const docs=liveCases().flatMap(c=>(c.documents||[]).filter(d=>!d.deletedAt).map(d=>({c:c.clientName,cid:c.id,n:(d.name||d),t:d.type,when:d.when})));
@@ -2042,7 +2208,20 @@ function saveGeminiKey(){
   if(!v){ st.textContent='Vlož klíč.'; st.style.color='var(--red)'; return; }
   localStorage.setItem(GEMINI_KEY_LS, v);
   st.textContent='✓ Klíč uložen v tomto prohlížeči.'; st.style.color='var(--green)';
+  updateKeyPill();
   toast('Gemini klíč uložen');
+}
+// Přepne zobrazení klíče (heslo ↔ text)
+function toggleKeyVisibility(){
+  const inp=document.getElementById('geminiKeyInput'); if(!inp) return;
+  inp.type = inp.type==='password' ? 'text' : 'password';
+}
+// Aktualizuje pilulku stavu klíče
+function updateKeyPill(){
+  const pill=document.getElementById('keyPill'); if(!pill) return;
+  const k=getGeminiKey();
+  if(k){ pill.textContent='nastaven · '+k.slice(0,4)+'…'+k.slice(-3); pill.classList.add('set'); }
+  else { pill.textContent='není nastaven'; pill.classList.remove('set'); }
 }
 async function testGeminiKey(){
   const st = document.getElementById('geminiKeyStat');
@@ -2383,7 +2562,7 @@ let tlEditR=new Set();
 function renderTimeline(c){
   const items=buildTimeline(c); tlView=items; tlById={};
   items.forEach(it=>{ if(it.kind==='event' && it.src && it.src[0]) tlById[it.src[0].id]=it; });
-  if(!items.length) return '<p style="color:var(--muted);padding:6px 2px">Žádné události. Nahraj spis přes OCR a osa se sestaví z dokumentu.</p>';
+  if(!items.length) return emptyState('timeline','Časová osa je prázdná','Nahraj spis přes OCR — události se z něj vytáhnou a seřadí samy chronologicky.',{small:true});
   const groups=tlGroups(items);
   const head='<div class="tl2hrow"><div class="tl2h tl2h-stat">Verze státu · soudy a policie</div><div class="tl2hmid"></div><div class="tl2h tl2h-obh">Naše verze · obhajoba</div></div>';
   const body=groups.map(g=>{
@@ -2752,7 +2931,7 @@ function deadlinesPanelHtml(c){
     if(d.fromVyhlaseni) notes.push('<span style="color:var(--red)">počítáno od vyhlášení — doplň datum doručení</span>');
     return '<div class="dl-card"><div class="ll">'+esc(d.label)+'<small>'+esc(d.short)+'</small><small>'+notes.join(' · ')+'</small></div>'+
            '<div style="display:flex;align-items:center;gap:10px"><div class="dd" style="color:'+col+'">'+ddTxt+'</div></div></div>';
-  }).join('') : '<p style="color:var(--muted);padding:6px 2px">Žádné lhůty. Doplň v Přehledu datum doručení rozsudku / trestního příkazu / usnesení nebo vzetí do vazby — nebo přidej vlastní lhůtu níže.</p>';
+  }).join('') : emptyState('clock','Zatím žádné lhůty','Doplň v Přehledu datum doručení rozsudku, příkazu, usnesení nebo vzetí do vazby — lhůty se spočítají samy. Nebo přidej vlastní níže.',{small:true});
   const typeOpts=DL_TYPES.map(t=>'<option value="'+t[0]+'">'+t[1]+(t[0]!=='vlastni'?(' ('+(t[2]==='m'?t[3]+' měs.':t[3]+' dní')+')'):'')+'</option>').join('');
   const form='<div class="dl-add"><div class="tl" style="margin-top:0">Přidat lhůtu</div>'+
     '<div class="dl-add-row">'+
@@ -2879,7 +3058,7 @@ function hearingsPanelHtml(c){
       '<input class="hr-subj" type="text" value="'+esc(h.subject||'')+'" placeholder="co se projednává (předmět jednání)" onchange="hrUpd(\''+cid+'\',\''+h.id+'\',\'subject\',this.value)">'+
       '<textarea class="hr-out" placeholder="výsledek / výstup z jednání" onchange="hrUpd(\''+cid+'\',\''+h.id+'\',\'outcome\',this.value)">'+esc(h.outcome||'')+'</textarea>'+
     '</div>'
-  ).join(''):'<p style="color:var(--muted);padding:4px 2px">Zatím žádná jednání. Přidej soudní líčení tlačítkem výše.</p>';
+  ).join(''):emptyState('gavel','Zatím žádná jednání','Přidej soudní líčení tlačítkem výše — termíny a místa budeš mít na jednom místě.',{small:true});
   return '<div class="tile rev"><div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px"><div class="tl" style="margin:0">Soudní jednání</div><button class="btn gold sm" onclick="hrAdd(\''+cid+'\')">+ Jednání</button></div>'+rows+'</div>';
 }
 function refreshHearings(cid){ const c=appData.cases.find(x=>x.id===cid); if(!c)return; const el=document.getElementById('dpanel-jednani'); if(el) el.innerHTML=hearingsPanelHtml(c); }
@@ -2919,7 +3098,7 @@ function seizPanelHtml(c){
       '<input class="hr-subj" type="text" value="'+esc(s.what||'')+'" placeholder="co bylo zajištěno (majetek, věc)" onchange="szUpd(\''+cid+'\',\''+s.id+'\',\'what\',this.value)">'+
       '<textarea class="hr-out" placeholder="poznámka" onchange="szUpd(\''+cid+'\',\''+s.id+'\',\'note\',this.value)">'+esc(s.note||'')+'</textarea>'+
     '</div>'
-  ).join(''):'<p style="color:var(--muted);padding:4px 2px">Žádné zajištění. Pokud policie něco zajistila, přidej záznam.</p>';
+  ).join(''):emptyState('box','Žádné zajištění','Pokud policie něco zajistila (věci, peníze, data), přidej záznam pro přehled.',{small:true});
   return '<div class="tile rev"><div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px"><div class="tl" style="margin:0">Zajištění majetku</div><button class="btn gold sm" onclick="szAdd(\''+cid+'\')">+ Zajištění</button></div>'+rows+'</div>';
 }
 function refreshSeiz(cid){ const c=appData.cases.find(x=>x.id===cid); if(!c)return; const el=document.getElementById('dpanel-zajisteni'); if(el) el.innerHTML=seizPanelHtml(c); }
@@ -2937,7 +3116,7 @@ function personsPanelHtml(c){
   const roleOpts=(sel)=>ROLES.map(o=>'<option value="'+o[0]+'"'+(sel===o[0]?' selected':'')+'>'+o[1]+'</option>').join('');
   let body='';
   if(!list.length){
-    body='<p style="color:var(--muted);padding:4px 2px">Žádné osoby. Přidej zúčastněné — svědky, poškozené, spolupachatele. (Vytáhne se i automaticky z nahraného spisu.)</p>';
+    body=emptyState('users','Žádné osoby','Přidej zúčastněné — svědky, poškozené, spolupachatele. Vytáhnou se i samy z nahraného spisu.',{small:true});
   } else {
     // seskup podle pořadí rolí v ROLES
     body = ROLES.map(([rk,rlabel])=>{
@@ -2992,7 +3171,7 @@ function interrogPanelHtml(c){
       chk(cid,i.id,'watch',i.watch)+'sledování</span></label>'+
     '</div>'+
     '<textarea class="hr-out" placeholder="obsah / poznámka k výslechu" onchange="igUpd(\''+cid+'\',\''+i.id+'\',\'note\',this.value)">'+esc(i.note||'')+'</textarea>'+
-  '</div>').join(''):'<p style="color:var(--muted);padding:4px 2px">Žádné výslechy. Přidej výslechy svědků, poškozených, obviněného… (Později vytáhne ze spisu.)</p>';
+  '</div>').join(''):emptyState('chat','Žádné výslechy','Přidej výslechy svědků, poškozených či obviněného. Později se vytáhnou i ze spisu.',{small:true});
   return '<div class="tile rev"><div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px"><div class="tl" style="margin:0">Výslechy</div><button class="btn gold sm" onclick="igAdd(\''+cid+'\')">+ Výslech</button></div>'+rows+'</div>';
 }
 function refreshInterrog(cid){ const c=appData.cases.find(x=>x.id===cid); if(!c)return; const el=document.getElementById('dpanel-vyslechy'); if(el) el.innerHTML=interrogPanelHtml(c); }
@@ -3122,7 +3301,7 @@ function openCaseDetail(id){
       :'<span class="dl-noorig" title="Originál neuložen (starší dokument)">jen text</span>')+
     '<button class="dl-trash" onclick="deleteCaseDoc(\''+c.id+'\','+di+')" title="Smazat originál (text zůstane)"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 7h14M10 11v6M14 11v6M7 7l1 13h8l1-13M9 7V4h6v3"/></svg></button>'+
     '</div></div>'
-  ).join('') : '<p style="color:var(--muted);padding:6px 2px">Žádné dokumenty.</p>';
+  ).join('') : emptyState('doc','Žádné spisy','Nafoť spis telefonem nebo nahraj PDF — Gemini ho přečte a vytáhne data.',{small:true});
   const totalBytes=(c.documents||[]).reduce((s,d)=>s+(d.fileSize||0),0);
   const fileCount=(c.documents||[]).filter(d=>d.fileId).length;
   const storageHtml = totalBytes? '<div class="storage-bar"><div class="storage-info"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="var(--am)" stroke-width="1.7"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14a9 3 0 0 0 18 0V5M3 12a9 3 0 0 0 18 0"/></svg><span>'+fileCount+' originálů · <b>'+fmtSize(totalBytes)+'</b> v zařízení</span></div><span class="storage-hint">Originály v IndexedDB · text v záloze</span></div>' : '';
@@ -3207,7 +3386,7 @@ function openCaseDetail(id){
       '<div class="tile rev" style="margin-bottom:16px">'+
         '<div class="tl">Katalog · 10 nejcennějších analýz</div>'+
         '<div style="font-size:.76rem;color:var(--dim);margin:-8px 0 14px">Nad přepisem tohoto spisu · klik = spustit</div>'+
-        (transcript? renderAnalysisCatalog() : '<p style="color:var(--muted);padding:6px 2px">Případ nemá přepis spisu. Nahraj spis přes OCR (záložka Dokumenty), pak půjde analyzovat.</p>')+
+        (transcript? renderAnalysisCatalog() : emptyState('search','Není co analyzovat','Případ nemá přepis spisu. Nafoť nebo nahraj spis v záložce <b>Dokumenty</b> — pak tu spustíš AI analýzy.',{small:true}))+
       '</div>'+
       '<div class="tile rev" id="analysisResult" style="display:none;margin-bottom:16px"></div>'+
       '<div class="tile rev" id="analysisHistory"></div>'+
@@ -3666,6 +3845,16 @@ document.addEventListener('DOMContentLoaded', init);
 .shutter-ring{position:absolute;inset:0;border-radius:50%;border:3px solid rgba(255,255,255,.85);box-shadow:0 0 0 0 rgba(212,175,55,.4)}
 .scan-shutter:hover .shutter-ring{border-color:#d4af37}
 .shutter-core{position:relative;width:60px;height:60px;border-radius:50%;background:linear-gradient(145deg,#e8c860,#d4af37 55%,#a8801f);display:flex;align-items:center;justify-content:center;box-shadow:inset 0 1px 3px rgba(255,255,255,.4),0 4px 16px rgba(212,175,55,.35)}
+/* Náhledy stránek s ovládáním */
+.scan-thumb{position:relative;width:84px}
+.scan-thumb-img{width:84px;height:114px;object-fit:cover;border-radius:9px;border:2px solid rgba(255,255,255,.18);display:block}
+.scan-thumb-num{position:absolute;top:5px;left:5px;background:#d4af37;color:#000;border-radius:5px;font-size:.64rem;font-weight:800;padding:1px 6px;font-family:monospace}
+.scan-thumb-del{position:absolute;top:4px;right:4px;width:22px;height:22px;border-radius:50%;background:rgba(0,0,0,.65);border:none;color:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0;transition:background .15s}
+.scan-thumb-del:hover{background:#f45959}
+.scan-thumb-ctr{position:absolute;bottom:5px;left:50%;transform:translateX(-50%);display:flex;gap:4px}
+.scan-thumb-btn{width:24px;height:22px;border-radius:6px;background:rgba(0,0,0,.65);border:none;color:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0;transition:background .15s}
+.scan-thumb-btn:hover{background:#d4af37;color:#000}
+.scan-thumb-btn.dis{opacity:.3;cursor:default;pointer-events:none}
 </style>
 
 <script>
@@ -3821,19 +4010,49 @@ function acceptScanPhoto(){
   scanPages.push(processed);
   document.getElementById('scanPhase2').style.display='none';
   document.getElementById('scanPhase1').style.display='flex';
-  // Show thumbs
+  renderScanThumbs();
+}
+
+// Smaže stránku z dávky a přečísluje
+function deleteScanPage(i){
+  scanPages.splice(i,1);
+  renderScanThumbs();
+}
+// Přehodí stránku o jednu pozici (dir -1 vlevo / +1 vpravo)
+function moveScanPage(i,dir){
+  const j=i+dir; if(j<0||j>=scanPages.length) return;
+  const t=scanPages[i]; scanPages[i]=scanPages[j]; scanPages[j]=t;
+  renderScanThumbs();
+}
+// Překreslí celý pruh náhledů z scanPages — s mazáním a přehazováním
+function renderScanThumbs(){
   const thumbs=document.getElementById('scanThumbs');
-  thumbs.style.display='flex';
   const list=document.getElementById('scanThumbList');
-  const thumb=document.createElement('div');
-  thumb.style.cssText='position:relative;cursor:pointer';
-  const img=document.createElement('img');
-  img.src=processed.toDataURL('image/jpeg',.7);
-  img.style.cssText='width:80px;height:110px;object-fit:cover;border-radius:8px;border:2px solid rgba(255,255,255,.2)';
-  const num=document.createElement('div');
-  num.textContent=scanPages.length;
-  num.style.cssText='position:absolute;bottom:4px;right:4px;background:#d4af37;color:#000;border-radius:4px;font-size:.65rem;font-weight:800;padding:1px 5px;font-family:monospace';
-  thumb.appendChild(img); thumb.appendChild(num); list.appendChild(thumb);
+  list.innerHTML='';
+  if(!scanPages.length){
+    thumbs.style.display='none';
+    document.getElementById('scanDoneBtn').style.display='none';
+    document.getElementById('scanPageCount').textContent='';
+    document.getElementById('scanTitle').textContent='Skenovat spis';
+    return;
+  }
+  thumbs.style.display='flex';
+  scanPages.forEach((canvas,i)=>{
+    const thumb=document.createElement('div');
+    thumb.className='scan-thumb';
+    const img=document.createElement('img');
+    img.src=canvas.toDataURL('image/jpeg',.6);
+    img.className='scan-thumb-img';
+    const num=document.createElement('div'); num.className='scan-thumb-num'; num.textContent=i+1;
+    // ovládání
+    const ctr=document.createElement('div'); ctr.className='scan-thumb-ctr';
+    const mkBtn=(svg,title,fn,dis)=>{ const b=document.createElement('button'); b.className='scan-thumb-btn'+(dis?' dis':''); b.title=title; b.innerHTML=svg; if(!dis) b.onclick=fn; return b; };
+    ctr.appendChild(mkBtn('<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>','Posunout vlevo',()=>moveScanPage(i,-1),i===0));
+    ctr.appendChild(mkBtn('<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>','Posunout vpravo',()=>moveScanPage(i,1),i===scanPages.length-1));
+    const del=document.createElement('button'); del.className='scan-thumb-del'; del.title='Smazat stránku'; del.innerHTML='<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6L6 18M6 6l12 12"/></svg>'; del.onclick=()=>deleteScanPage(i);
+    thumb.appendChild(img); thumb.appendChild(num); thumb.appendChild(ctr); thumb.appendChild(del);
+    list.appendChild(thumb);
+  });
   const cnt=document.getElementById('scanPageCount');
   cnt.textContent=scanPages.length+' / '+SCAN_MAX_PAGES+' str.';
   cnt.style.color=scanPages.length>=SCAN_MAX_PAGES?'#f45959':(scanPages.length>=40?'#d4af37':'rgba(255,255,255,.6)');
